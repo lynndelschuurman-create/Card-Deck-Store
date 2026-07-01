@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
@@ -25,8 +25,9 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { login } = usePurchase();
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
 
-  const [mode, setMode] = useState<"email" | "code">("email");
+  const [mode, setMode] = useState<"email" | "code">(tab === "code" ? "code" : "email");
 
   // Email-only login
   const [email, setEmail] = useState("");

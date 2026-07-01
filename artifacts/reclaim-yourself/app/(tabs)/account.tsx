@@ -113,6 +113,16 @@ export default function AccountScreen() {
                 <Text style={{ color: colors.primary }}>Log in to restore access</Text>
               </Text>
             </Pressable>
+
+            <Pressable
+              style={styles.loginLink}
+              onPress={() => router.push("/login?tab=code")}
+            >
+              <Text style={[styles.loginLinkText, { color: colors.mutedForeground }]}>
+                Have an access code?{" "}
+                <Text style={{ color: colors.primary }}>Unlock here</Text>
+              </Text>
+            </Pressable>
           </>
         )}
 
