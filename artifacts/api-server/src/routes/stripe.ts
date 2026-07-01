@@ -64,6 +64,39 @@ router.post("/stripe/webhook", async (req: Request, res: Response) => {
   res.json({ received: true });
 });
 
+// POST /api/purchases/redeem  { email, code }
+router.post("/purchases/redeem", async (req: Request, res: Response) => {
+  const promoCode = process.env.PROMO_CODE;
+  if (!promoCode) {
+    res.status(503).json({ error: "Access codes not configured" });
+    return;
+  }
+
+  const { email, code } = req.body as { email?: string; code?: string };
+  if (!email || !code) {
+    res.status(400).json({ error: "email and code are required" });
+    return;
+  }
+
+  if (code.trim() !== promoCode.trim()) {
+    res.status(403).json({ error: "Invalid access code" });
+    return;
+  }
+
+  const normalised = email.trim().toLowerCase();
+  try {
+    await db
+      .insert(purchasesTable)
+      .values({ email: normalised, stripeSessionId: "promo" })
+      .onConflictDoNothing();
+    logger.info({ email: normalised }, "Promo access granted");
+    res.json({ success: true });
+  } catch (err) {
+    logger.error({ err }, "Failed to record promo purchase");
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
 // GET /api/purchases/verify?email=
 router.get("/purchases/verify", async (req: Request, res: Response) => {
   const { email } = req.query;
