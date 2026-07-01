@@ -78,7 +78,7 @@ router.post("/purchases/redeem", async (req: Request, res: Response) => {
     return;
   }
 
-  if (code.trim() !== promoCode.trim()) {
+  if (code.trim().toLowerCase() !== promoCode.trim().toLowerCase()) {
     res.status(403).json({ error: "Invalid access code" });
     return;
   }
