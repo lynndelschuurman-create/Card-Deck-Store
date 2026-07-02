@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Reclaiming My Place in My Own Life</title>
+<link rel="icon" href="favicon.png" />
+
+<style>
+:root {
+  --bg:#e9bfb6;
+  --ink:#5a3e34;
+  --btn:#f1d48b;
+  --btnText:#3e2b25;
+}
+
+/* Base layout */
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-serif, Georgia, serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+main {
+  text-align: center;
+  padding: clamp(24px, 6vw, 60px);
+  max-width: 720px;
+}
+
+/* Book image */
+.book-cover {
+  width: 280px;
+  max-width: 80%;
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+  margin-bottom: 24px;
+  animation: fadeInSoft 1.8s ease-in forwards;
+}
+
+/* Headings and text */
+h1 {
+  font-size: clamp(32px, 6vw, 52px);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+  animation: fadeInSoft 2s ease-in forwards;
+}
+p {
+  font-size: 1.05em;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-bottom: 30px;
+  animation: fadeInSoft 2.2s ease-in forwards;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  border: 0;
+  border-radius: 32px;
+  padding: 12px 0;
+  width: 240px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,.15);
+  background: var(--btn);
+  color: var(--btnText);
+  margin: 10px auto;
+  display: block;
+  animation: fadeInSoft 2.4s ease-in forwards;
+}
+.btn:hover {
+  box-shadow: 0 6px 18px rgba(0,0,0,.25);
+}
+.btn:active { transform: translateY(1px); }
+
+@keyframes fadeInSoft {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+<main style="text-align:center; padding:40px 20px; max-width:700px; margin:auto; font-family:ui-serif, Georgia, serif; color:#5a3e34;">
+
+  <h1>Reclaiming My Place in My Own Life</h1>
+  <h2 style="font-weight:400; opacity:0.85;">A poetic journey home to myself</h2>
+
+ <!-- Book Section -->
+<main>
+  <img src="book_cover.png" alt="Reclaiming My Place in My Own Life book cover"
+    style="max-width:280px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,.25); margin:30px auto; display:block;">
+
+  <p>
+    <strong>Reclaiming My Place in My Own Life</strong> is not just a collection of poems -
+   These words are a reclamation - of voice, worth, and your power within.
+  </p>
+
+  <p>
+    A poetry collection born from the ache of becoming, a journey of remembering, healing, and returning home to myself.  
+    Each piece is a reclamation of my voice, worth, softness and belonging. Written in the moments I forgot my own power and in the remembering that followed.
+      
+  </p>
+
+ <div style="margin-top:32px;">
+  <button class="btn" onclick="window.open('https://www.amazon.ca/dp/B0G16P4ZL1', '_blank')">
+    Order on Amazon
+  </button>
+  <button class="btn" onclick="location.href='index.html'">Return Home</button>
+</div>
+</main>
+
+</body>
+</html>
