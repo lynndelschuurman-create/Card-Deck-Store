@@ -1,2 +1,1 @@
 - [Reclaim Yourself website](reclaim-website.md) — hand-built static site on GitHub Pages; the reclaim-website artifact is only a preview mirror, never add build tooling to the markup.
-- [Reclaim website deck card data](reclaim-deck-card-data.md) — website deck text is copied from mobile cards.ts into site/cards-data.js; regenerate, do not hand-edit.
