@@ -70,9 +70,8 @@ export function ReclaimCard({
 
       <Image
         source={require("@/assets/images/watercolor-bottom.png")}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        contentPosition="bottom"
+        style={styles.watercolor}
+        contentFit="fill"
       />
 
       {/* gold double frame */}
@@ -127,6 +126,14 @@ const styles = StyleSheet.create({
   },
   cardFull: { width: "100%", aspectRatio: 3 / 4, alignSelf: "center" },
   cardCompact: { flex: 1 },
+  watercolor: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: "38%",
+    opacity: 0.82,
+  },
 
   frameOuter: {
     position: "absolute",
