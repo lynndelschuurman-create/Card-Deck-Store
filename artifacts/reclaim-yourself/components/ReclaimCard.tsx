@@ -1,6 +1,7 @@
+import { Image } from "expo-image";
 import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from "react-native-svg";
+import Svg, { Line } from "react-native-svg";
 
 /* Fixed "physical card" palette — the card always reads as warm cream/blush,
    independent of app light/dark theme, to match the printed deck design. */
@@ -31,31 +32,17 @@ function GoldDivider({ compact }: { compact?: boolean }) {
   );
 }
 
-/* ::after equivalent — soft blush hugging the two bottom corners plus a faint
-   vertical wash, drawn with SVG radial + linear gradients. */
-function BlushCorners() {
+/* Gold sunburst beneath the title — an 8-ray radiating star. */
+function Sunburst({ size = 46 }: { size?: number }) {
+  const c = size / 2;
+  const d = size * 0.3; // diagonal ray half-length
   return (
-    <View style={styles.blush} pointerEvents="none">
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id="blushLin" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0%" stopColor="#f4cdc4" stopOpacity={0} />
-            <Stop offset="100%" stopColor="#f4cdc4" stopOpacity={0.55} />
-          </LinearGradient>
-          <RadialGradient id="blushL" cx="10%" cy="100%" r="45%">
-            <Stop offset="0%" stopColor="#e8a69e" stopOpacity={0.45} />
-            <Stop offset="100%" stopColor="#e8a69e" stopOpacity={0} />
-          </RadialGradient>
-          <RadialGradient id="blushR" cx="90%" cy="100%" r="45%">
-            <Stop offset="0%" stopColor="#e8a69e" stopOpacity={0.45} />
-            <Stop offset="100%" stopColor="#e8a69e" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#blushLin)" />
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#blushL)" />
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#blushR)" />
-      </Svg>
-    </View>
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <Line x1={c} y1={0} x2={c} y2={size} stroke={GOLD} strokeWidth={1.2} strokeLinecap="round" />
+      <Line x1={0} y1={c} x2={size} y2={c} stroke={GOLD} strokeWidth={1.2} strokeLinecap="round" />
+      <Line x1={c - d} y1={c - d} x2={c + d} y2={c + d} stroke={GOLD} strokeWidth={1} strokeLinecap="round" />
+      <Line x1={c + d} y1={c - d} x2={c - d} y2={c + d} stroke={GOLD} strokeWidth={1} strokeLinecap="round" />
+    </Svg>
   );
 }
 
@@ -72,10 +59,16 @@ export function ReclaimCard({
 
   return (
     <View style={[styles.card, compact ? styles.cardCompact : styles.cardFull, style]}>
-      {/* ::after — blush corners (z-index 1) */}
-      <BlushCorners />
+      {/* blush watercolor rising softly from the bottom corners (z-index 1) */}
+      <Image
+        source={require("@/assets/images/watercolor-bottom.png")}
+        style={[styles.watercolor, compact && styles.watercolorCompact]}
+        contentFit="cover"
+        contentPosition="bottom"
+        pointerEvents="none"
+      />
 
-      {/* ::before — inner gold frame (z-index 2) */}
+      {/* single thin gold inner border (z-index 2) */}
       <View style={styles.innerFrame} pointerEvents="none" />
 
       {/* .card-content (z-index 3) */}
@@ -88,7 +81,9 @@ export function ReclaimCard({
 
         <Text style={[styles.title, compact && styles.titleCompact]}>{title}</Text>
 
-        <Text style={[styles.star, compact && styles.starCompact]}>✶</Text>
+        <View style={[styles.starWrap, compact && styles.starWrapCompact]}>
+          <Sunburst size={compact ? 30 : 46} />
+        </View>
 
         <Text
           style={[styles.message, compact && styles.messageCompact]}
@@ -115,13 +110,11 @@ export function ReclaimCard({
 }
 
 const styles = StyleSheet.create({
-  /* .card-display */
+  /* .card-display — single card, no outer stacked border */
   card: {
     position: "relative",
     backgroundColor: "#fffaf4",
     borderRadius: 34,
-    borderWidth: 1.5,
-    borderColor: "rgba(190,150,75,0.7)",
     overflow: "hidden",
     shadowColor: "#362730",
     shadowOffset: { width: 0, height: 18 },
@@ -132,25 +125,27 @@ const styles = StyleSheet.create({
   cardFull: { width: "100%", maxWidth: 360, minHeight: 560, alignSelf: "center" },
   cardCompact: { flex: 1 },
 
-  /* ::after */
-  blush: {
+  /* blush watercolor artwork, anchored to the bottom, rising softly */
+  watercolor: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    height: "30%",
+    height: 150,
+    opacity: 0.9,
     zIndex: 1,
   },
+  watercolorCompact: { height: 104 },
 
-  /* ::before */
+  /* single thin gold inner border */
   innerFrame: {
     position: "absolute",
     top: 14,
     left: 14,
     right: 14,
     bottom: 14,
-    borderWidth: 1.5,
-    borderColor: "rgba(190,150,75,0.85)",
+    borderWidth: 1,
+    borderColor: "rgba(184,139,62,0.75)",
     borderRadius: 26,
     zIndex: 2,
   },
@@ -160,8 +155,8 @@ const styles = StyleSheet.create({
     zIndex: 3,
     alignItems: "center",
   },
-  contentFull: { paddingVertical: 34, paddingHorizontal: 24 },
-  contentCompact: { flex: 1, paddingVertical: 18, paddingHorizontal: 20 },
+  contentFull: { paddingTop: 34, paddingBottom: 128, paddingHorizontal: 24 },
+  contentCompact: { flex: 1, paddingTop: 18, paddingBottom: 84, paddingHorizontal: 20 },
 
   /* .gold-divider */
   divider: {
@@ -189,22 +184,16 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "PlayfairDisplay_700Bold",
     color: PLUM,
-    fontSize: 44,
-    lineHeight: 46,
-    marginBottom: 18,
+    fontSize: 48,
+    lineHeight: 50,
+    marginBottom: 16,
     textAlign: "center",
   },
-  titleCompact: { fontSize: 28, lineHeight: 30, marginBottom: 10 },
+  titleCompact: { fontSize: 30, lineHeight: 32, marginBottom: 8 },
 
-  /* .card-star */
-  star: {
-    color: GOLD,
-    fontSize: 34,
-    marginTop: 12,
-    marginBottom: 34,
-    textAlign: "center",
-  },
-  starCompact: { fontSize: 22, marginTop: 8, marginBottom: 18 },
+  /* .card-star (gold sunburst) */
+  starWrap: { marginTop: 10, marginBottom: 34, alignItems: "center" },
+  starWrapCompact: { marginTop: 6, marginBottom: 18 },
 
   /* .card-message */
   message: {
