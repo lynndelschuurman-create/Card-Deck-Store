@@ -24,6 +24,12 @@ uri = "file://attached_assets/reclaim-return-product.png"
 type = "image"
 title = "generated_image"
 
+[[generated]]
+id = "5S63dsE-4xLih4ilKynqt"
+uri = "file://artifacts/reclaim-yourself/assets/images/watercolor-bottom.png"
+type = "image"
+title = "blush gold watercolor bottom"
+
 [[outputs]]
 id = "9_2H9JRE69s9Bb7rfKEXG"
 uri = "file://attached_assets/reclaim-return-product.png"
