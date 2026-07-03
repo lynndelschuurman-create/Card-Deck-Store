@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /purchase
+Allow: /deck
+Allow: /card/
+
+Disallow: /login
+Disallow: /account
+Disallow: /journal
+
+Sitemap: https://reclaimandreturn.com/sitemap.xml

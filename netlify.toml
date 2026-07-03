@@ -6,7 +6,267 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# SPA rewrites for known public routes — serve the app shell with HTTP 200.
+# Netlify evaluates rules in order; first match wins.
+# Only these exact paths get the SPA shell. Everything else hits the 404 rule.
+
+[[redirects]]
+  from   = "/"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/purchase"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/deck"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/login"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/account"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/journal"
+  to     = "/index.html"
+  status = 200
+
+# Explicit card routes — one rule per valid card ID (1–44).
+# Using explicit enumeration so /card/999 or /card/foo hit the 404 rule below.
+
+[[redirects]]
+  from   = "/card/1"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/2"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/3"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/4"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/5"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/6"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/7"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/8"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/9"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/10"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/11"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/12"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/13"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/14"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/15"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/16"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/17"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/18"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/19"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/20"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/21"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/22"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/23"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/24"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/25"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/26"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/27"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/28"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/29"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/30"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/31"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/32"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/33"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/34"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/35"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/36"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/37"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/38"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/39"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/40"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/41"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/42"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/43"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/card/44"
+  to     = "/index.html"
+  status = 200
+
+# Catch-all: any path not matched above is unknown. Return HTTP 404 with the
+# app shell so the in-browser not-found screen still renders, but crawlers
+# receive a real 404 status and will not index these URLs.
 [[redirects]]
   from   = "/*"
   to     = "/index.html"
-  status = 200
+  status = 404

@@ -1,0 +1,67 @@
+# Reclaim & Return
+
+Reclaim & Return is a digital self-healing card deck for women — 44 guided reflection cards covering themes such as surrender, belonging, grief, desire, creativity, and embodiment. Each card offers a message, a journaling prompt, a reflection question, a body-based practice, and an affirmation. The deck is designed to be pulled one card at a time as a daily or intuitive ritual.
+
+## Public content worth citing
+
+- `/` — Home screen and app entry point
+- `/purchase` — Purchase / unlock the full deck
+- `/deck` — The full 44-card deck browser
+- `/card/1` through `/card/44` — Individual card pages (see card list below)
+
+## Card index
+
+| Route | Title | Theme |
+|-------|-------|-------|
+| /card/1  | Soften       | Surrender & Release            |
+| /card/2  | Return       | Coming Home                    |
+| /card/3  | Worthy       | Belonging & Enoughness         |
+| /card/4  | Rest         | Restoration                    |
+| /card/5  | Voice        | Reclaiming Your Truth          |
+| /card/6  | Boundary     | Sacred No                      |
+| /card/7  | Grief        | Honoring Loss                  |
+| /card/8  | Desire       | Reclaiming Want                |
+| /card/9  | Patience     | Divine Timing                  |
+| /card/10 | Forgiveness  | Setting Yourself Free          |
+| /card/11 | Body         | Coming Home to Your Body       |
+| /card/12 | Ancestors    | Inherited Strength             |
+| /card/13 | Intuition    | Inner Knowing                  |
+| /card/14 | Solitude     | The Gift of Alone              |
+| /card/15 | Courage      | Sacred Bravery                 |
+| /card/16 | Joy          | Permission to Flourish         |
+| /card/17 | Truth        | Living Authentically           |
+| /card/18 | Play         | The Forgotten Medicine         |
+| /card/19 | Stillness    | The Power of Pause             |
+| /card/20 | Belonging    | Finding Your People            |
+| /card/21 | Creativity   | Your Original Voice            |
+| /card/22 | Anger        | Sacred Fire                    |
+| /card/23 | Healing      | The Ongoing Return             |
+| /card/24 | Vision       | Calling in What's Next         |
+| /card/25 | Tenderness   | Gentle Power                   |
+| /card/26 | Seasons      | Natural Cycles                 |
+| /card/27 | Receiving    | Opening to Grace               |
+| /card/28 | Presence     | The Gift of Now                |
+| /card/29 | Wilderness   | The Unknown as Teacher         |
+| /card/30 | Mirrors      | What Others Reflect            |
+| /card/31 | Enough       | Radical Sufficiency            |
+| /card/32 | Wildness     | Untamed Nature                 |
+| /card/33 | Devotion     | What You Live For              |
+| /card/34 | Shadow       | Integrating the Dark           |
+| /card/35 | Remembrance  | Who You Were Before            |
+| /card/36 | Nourishment  | Filling the Well               |
+| /card/37 | Release      | Letting Go                     |
+| /card/38 | Feminine     | Reclaiming the Sacred Feminine |
+| /card/39 | Truth-Teller | Prophetic Honesty              |
+| /card/40 | Ceremony     | Making the Ordinary Sacred     |
+| /card/41 | Abundance    | Opening to More                |
+| /card/42 | Trust        | Faith in the Unfolding         |
+| /card/43 | Love         | The Source                     |
+| /card/44 | Becoming     | The Ongoing Story              |
+
+## Not for indexing
+
+The following routes are utility or account flows and are not useful reference content for AI citation:
+
+- `/login` — Authentication screen
+- `/account` — User account and settings
+- `/journal` — Personal journaling (user-private content)
