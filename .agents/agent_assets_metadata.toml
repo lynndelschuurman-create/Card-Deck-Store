@@ -59,3 +59,9 @@ id = "-zsBliZmIVRp3_lHaL5rj"
 uri = "file://attached_assets/reclaim-return-titled.jpg"
 type = "image"
 title = "Reclaim & Return — Card with Title"
+
+[[outputs]]
+id = "POQwkvK0ok6h54HcTS4EC"
+uri = "file://screenshots/reclaim-card-3.jpg"
+type = "image"
+title = "Card #3 — PNG template with dynamic text"
