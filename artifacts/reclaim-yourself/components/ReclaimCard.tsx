@@ -122,20 +122,20 @@ const styles = StyleSheet.create({
     shadowRadius: 35,
     elevation: 8,
   },
-  cardFull: { width: "100%", maxWidth: 360, minHeight: 560, alignSelf: "center" },
+  cardFull: { width: "100%", maxWidth: 400, minHeight: 500, alignSelf: "center" },
   cardCompact: { flex: 1 },
 
-  /* blush watercolor artwork, anchored to the bottom, rising softly */
+  /* blush watercolor artwork — very bottom layer, subtle, bottom band only */
   watercolor: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    height: 150,
-    opacity: 0.9,
-    zIndex: 1,
+    height: 115,
+    opacity: 0.2,
+    zIndex: 0,
   },
-  watercolorCompact: { height: 104 },
+  watercolorCompact: { height: 90 },
 
   /* single thin gold inner border */
   innerFrame: {
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     zIndex: 3,
     alignItems: "center",
   },
-  contentFull: { paddingTop: 34, paddingBottom: 128, paddingHorizontal: 24 },
+  contentFull: { paddingTop: 30, paddingBottom: 72, paddingHorizontal: 22 },
   contentCompact: { flex: 1, paddingTop: 18, paddingBottom: 84, paddingHorizontal: 20 },
 
   /* .gold-divider */
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
     lineHeight: 36,
     fontStyle: "italic",
-    marginBottom: 48,
+    marginBottom: 14,
     maxWidth: 300,
     textAlign: "center",
   },
@@ -213,9 +213,10 @@ const styles = StyleSheet.create({
     fontSize: 19,
     lineHeight: 29,
     maxWidth: 300,
+    marginBottom: 22,
     textAlign: "center",
   },
-  questionCompact: { fontSize: 13, lineHeight: 20, maxWidth: 260 },
+  questionCompact: { fontSize: 13, lineHeight: 20, maxWidth: 260, marginBottom: 0 },
 });
 
 export default ReclaimCard;

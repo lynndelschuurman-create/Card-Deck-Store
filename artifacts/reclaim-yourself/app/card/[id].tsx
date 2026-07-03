@@ -60,7 +60,7 @@ export default function CardDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 16, alignItems: "stretch" },
+  container: { paddingHorizontal: 10, alignItems: "stretch" },
   backBtn: { marginBottom: 16, alignSelf: "flex-start" },
   backText: { fontSize: 15 },
   extra: {
