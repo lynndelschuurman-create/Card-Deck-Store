@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: "22%",
+    height: "15%",
     opacity: 0.8,
   },
 
@@ -189,8 +189,9 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
     color: INK,
     textAlign: "center",
+    marginBottom: 22,
   },
-  messageCompact: { fontSize: 13.5, lineHeight: 21 },
+  messageCompact: { fontSize: 13.5, lineHeight: 21, marginBottom: 10 },
 
   question: {
     fontSize: 15,

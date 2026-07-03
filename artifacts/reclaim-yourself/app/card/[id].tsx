@@ -31,7 +31,7 @@ export default function CardDetailScreen() {
       style={{ flex: 1 }}
     >
       <ScrollView
-        contentContainerStyle={[styles.container, { paddingTop: topPad + 16, paddingBottom: insets.bottom + 40 }]}
+        contentContainerStyle={[styles.container, { paddingTop: topPad + 4, paddingBottom: insets.bottom + 40 }]}
         showsVerticalScrollIndicator={false}
       >
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
@@ -60,7 +60,7 @@ export default function CardDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 24, alignItems: "stretch" },
+  container: { paddingHorizontal: 16, alignItems: "stretch" },
   backBtn: { marginBottom: 16, alignSelf: "flex-start" },
   backText: { fontSize: 15 },
   extra: {
