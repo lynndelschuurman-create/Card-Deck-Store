@@ -1,6 +1,5 @@
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -13,13 +12,13 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from "react-native";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { usePurchase } from "@/context/PurchaseContext";
 import { CARDS } from "@/constants/cards";
+import { ReclaimCard } from "@/components/ReclaimCard";
 
 const STRIPE_URL = "https://buy.stripe.com/7sYdR97dpeBl8Nh4QO7AI00";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -31,8 +30,6 @@ const FREE_CARDS = CARDS.slice(0, 3);
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
   const router = useRouter();
   const { hasPurchased } = usePurchase();
 
@@ -139,22 +136,14 @@ export default function HomeScreen() {
             <Animated.View
               style={[styles.card, { transform: [{ rotateY: backInterpolate }] }, revealed ? {} : styles.hidden]}
             >
-              <LinearGradient
-                colors={isDark ? ["#2d1b2e", "#1e0f1f"] : ["#fff5f0", "#fdf6f0"]}
-                style={styles.cardBack}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-              >
-                <View style={[styles.cardAccentLine, { backgroundColor: colors.gold }]} />
-                <Text style={[styles.cardNumber, { color: colors.mutedForeground }]}>
-                  {String(cardIndex + 1).padStart(2, "0")} / {CARDS.length}
-                </Text>
-                <Text style={[styles.cardTitle, { color: colors.foreground }]}>{currentCard.title}</Text>
-                <View style={[styles.cardDivider, { backgroundColor: colors.gold }]} />
-                <Text style={[styles.cardMessage, { color: colors.foreground }]}>{currentCard.message}</Text>
-                <Text style={[styles.cardPrompt, { color: colors.mutedForeground }]}>{currentCard.prompt}</Text>
-                <View style={[styles.cardAccentLine, { backgroundColor: colors.gold }]} />
-              </LinearGradient>
+              <ReclaimCard
+                index={cardIndex}
+                total={CARDS.length}
+                title={currentCard.title}
+                message={currentCard.message}
+                question={currentCard.prompt}
+                variant="compact"
+              />
             </Animated.View>
           </Animated.View>
         </Pressable>
@@ -244,13 +233,6 @@ const styles = StyleSheet.create({
   },
   hidden: { position: "absolute", top: 0, left: 0 },
   cardFront: { flex: 1, justifyContent: "flex-end" },
-  cardBack: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 28,
-    gap: 12,
-  },
   cardBackImage: { ...StyleSheet.absoluteFillObject },
   cardOverlay: {
     position: "absolute",
@@ -263,28 +245,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.28)",
   },
   tapHint: { fontSize: 13, letterSpacing: 1.5, textTransform: "uppercase" },
-  cardAccentLine: { width: 40, height: 2, borderRadius: 2, marginVertical: 4 },
-  cardNumber: { fontSize: 11, letterSpacing: 2, textTransform: "uppercase" },
-  cardTitle: {
-    fontSize: 22,
-    fontFamily: "PlayfairDisplay_700Bold",
-    textAlign: "center",
-    letterSpacing: 0.3,
-  },
-  cardDivider: { width: 32, height: 1, marginVertical: 4 },
-  cardMessage: {
-    fontSize: 15,
-    lineHeight: 24,
-    textAlign: "center",
-    fontStyle: "italic",
-  },
-  cardPrompt: {
-    fontSize: 13,
-    textAlign: "center",
-    lineHeight: 20,
-    letterSpacing: 0.2,
-    marginTop: 4,
-  },
   section: {
     width: "100%",
     borderRadius: 16,

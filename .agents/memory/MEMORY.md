@@ -1,1 +1,1 @@
-- [Reclaim Yourself website](reclaim-website.md) — hand-built static site on GitHub Pages; the reclaim-website artifact is only a preview mirror, never add build tooling to the markup.
+- [Reclaim product/deck naming map](reclaim-decks-naming.md) — "Reclaim & Return" = Expo app (44 cards); "Reclaim Yourself oracle deck" = website deck.html (36 images). Labels are misleading; disambiguate by card count.
