@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=yes" />
 <title>Reclaim Yourself — Interactive Deck</title>
 <link rel="icon" href="favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,500&display=swap" rel="stylesheet" />
 
 <style>
 :root {
@@ -51,14 +54,118 @@ img { max-width: 100%; display: block; }
   height: auto;
 }
 
-/* Revealed card: cap size so it doesn't blow up on desktop */
+/* =========================
+   DRAWN CARD DESIGN
+   ========================= */
 #revealCard {
-  width: auto;
-  max-width: min(340px, 85vw);
-  max-height: 72svh;
+  position: relative;
+  width: min(360px, 88vw);
+  aspect-ratio: 3 / 4;
   height: auto;
-  border-radius: 20px;
-  box-shadow: 0 16px 36px rgba(0,0,0,.28);
+  margin: 0 auto 22px;
+  border-radius: 18px;
+  background:
+    radial-gradient(115% 75% at 100% 116%, rgba(211,131,143,.60), rgba(211,131,143,0) 58%),
+    radial-gradient(115% 78% at 0% 118%, rgba(224,157,166,.52), rgba(224,157,166,0) 56%),
+    radial-gradient(85% 55% at 110% -6%, rgba(226,168,174,.34), rgba(226,168,174,0) 52%),
+    linear-gradient(180deg, #fdf7f3 0%, #f8ece7 52%, #f2dcd7 100%);
+  box-shadow: 0 18px 44px rgba(90,45,60,.28);
+}
+/* gold double frame */
+#revealCard::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border: 1.5px solid rgba(176,140,74,.85);
+  border-radius: 12px;
+  pointer-events: none;
+}
+#revealCard::after {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border: 1px solid rgba(176,140,74,.4);
+  border-radius: 9px;
+  pointer-events: none;
+}
+
+.tarotInner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  box-sizing: border-box;
+  padding: clamp(28px, 8.5%, 42px) clamp(24px, 8%, 36px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: clamp(8px, 2vh, 16px);
+}
+
+.tGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.8vh, 14px);
+  width: 100%;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  height: 1px;
+  width: 38px;
+  background: rgba(176,140,74,.75);
+}
+.divider i {
+  width: 5px;
+  height: 5px;
+  background: rgba(176,140,74,.95);
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+
+.star { width: 26px; height: 26px; }
+
+.cardNum {
+  font-family: Georgia, serif;
+  letter-spacing: 3px;
+  font-size: 13px;
+  color: #a9788a;
+}
+.cardTitle {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(30px, 8vw, 44px);
+  line-height: 1.05;
+  color: #3a2233;
+  margin: 0;
+}
+.cardMessage {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(14px, 4vw, 17px);
+  line-height: 1.6;
+  color: #4a3540;
+  margin: 0;
+  max-width: 30ch;
+}
+.cardQuestion {
+  font-family: Georgia, serif;
+  font-size: clamp(12.5px, 3.4vw, 15px);
+  line-height: 1.5;
+  color: #a9788a;
+  margin: 0;
+  max-width: 26ch;
 }
 
 /* Buttons */
@@ -158,7 +265,8 @@ img { max-width: 100%; display: block; }
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  /* Remove underline from button-styled links */
+}
+/* Remove underline from button-styled links */
 a.btn {
   text-decoration: none;
 }
@@ -198,7 +306,24 @@ a.btn {
 
 <!-- REVEAL -->
 <section class="screen centered hidden" id="revealScreen">
-  <img id="revealCard" style="margin-bottom:20px;">
+  <div id="revealCard">
+    <div class="tarotInner">
+      <div class="tGroup">
+        <div class="divider"><i></i></div>
+        <div class="cardNum" id="cardNum"></div>
+        <h2 class="cardTitle" id="cardTitle"></h2>
+        <svg class="star" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 0 L13.4 10.6 L24 12 L13.4 13.4 L12 24 L10.6 13.4 L0 12 L10.6 10.6 Z" fill="#b08c4a"/>
+        </svg>
+      </div>
+      <p class="cardMessage" id="cardMessage"></p>
+      <div class="tGroup">
+        <div class="divider"><i></i></div>
+        <p class="cardQuestion" id="cardQuestion"></p>
+        <div class="divider"><i></i></div>
+      </div>
+    </div>
+  </div>
 
   <div class="actions">
 
@@ -237,12 +362,10 @@ a.btn {
   </div>
 </section>
 
+<script src="cards-data.js"></script>
 <script>
 (function () {
-  const COUNT = 36;
-  const fronts = Array.from({ length: COUNT }, (_, i) =>
-    `img/card_${String(i + 1).padStart(2, "0")}.jpeg`
-  );
+  const CARDS = window.RECLAIM_CARDS || [];
   const backSrc = "img/back.jpeg";
 
   const intro = document.getElementById("introScreen");
@@ -250,7 +373,11 @@ a.btn {
   const revealScreen = document.getElementById("revealScreen");
   const finalScreen = document.getElementById("finalScreen");
   const deckEl = document.getElementById("deck");
-  const revealCard = document.getElementById("revealCard");
+
+  const cardNum = document.getElementById("cardNum");
+  const cardTitle = document.getElementById("cardTitle");
+  const cardMessage = document.getElementById("cardMessage");
+  const cardQuestion = document.getElementById("cardQuestion");
 
   const begin = document.getElementById("beginBtn");
   const pickForMe = document.getElementById("pickForMe");
@@ -274,18 +401,24 @@ a.btn {
 
   function buildDeck() {
     deckEl.innerHTML = "";
-    shuffle(fronts).forEach(src => {
-      const card = document.createElement("img");
-      card.className = "card";
-      card.src = backSrc;
-      card.addEventListener("click", () => reveal(src));
-      deckEl.appendChild(card);
+    shuffle(CARDS).forEach(card => {
+      const back = document.createElement("img");
+      back.className = "card";
+      back.src = backSrc;
+      back.alt = "Face-down card";
+      back.addEventListener("click", () => reveal(card));
+      deckEl.appendChild(back);
     });
   }
 
-  const reveal = (src) => {
-    revealCard.src = src;
+  const reveal = (card) => {
+    if (!card) return;
+    cardNum.textContent = String(card.n).padStart(2, "0") + " / " + CARDS.length;
+    cardTitle.textContent = card.t;
+    cardMessage.textContent = card.m;
+    cardQuestion.textContent = card.q;
     show(revealScreen);
+    window.scrollTo(0, 0);
   };
 
   begin.addEventListener("click", () => {
@@ -294,8 +427,7 @@ a.btn {
   });
 
   pickForMe.addEventListener("click", () => {
-    const r = Math.floor(Math.random() * fronts.length);
-    reveal(fronts[r]);
+    reveal(CARDS[Math.floor(Math.random() * CARDS.length)]);
   });
 
   drawAgain.addEventListener("click", () => {
@@ -310,6 +442,11 @@ a.btn {
   guidebookIcon.addEventListener("click", () => {
     window.open(GUIDEBOOK_URL, "_blank");
   });
+
+  if (!CARDS.length) {
+    begin.disabled = true;
+    pickForMe.disabled = true;
+  }
 
   show(intro);
 })();
