@@ -1,15 +1,12 @@
-import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import Svg, { Line } from "react-native-svg";
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from "react-native-svg";
 
 /* Fixed "physical card" palette — the card always reads as warm cream/blush,
    independent of app light/dark theme, to match the printed deck design. */
-const GOLD = "#b0894a";
-const PLUM = "#2d1b2e";
-const MAUVE = "#a06c81";
-const INK = "#3a2233";
+const GOLD = "#b88b3e";
+const PLUM = "#2f2034";
+const MAUVE = "#a77b8b";
 
 type Variant = "full" | "compact";
 
@@ -23,26 +20,42 @@ interface ReclaimCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-function DiamondDivider({ width = 40 }: { width?: number }) {
+function GoldDivider({ compact }: { compact?: boolean }) {
+  const w = compact ? 40 : 54;
   return (
-    <View style={styles.divider}>
-      <View style={[styles.dividerLine, { width }]} />
-      <View style={styles.dividerDiamond} />
-      <View style={[styles.dividerLine, { width }]} />
+    <View style={[styles.divider, compact && styles.dividerCompact]}>
+      <View style={[styles.dividerLine, { width: w }]} />
+      <Text style={[styles.dividerGlyph, compact && styles.dividerGlyphCompact]}>◆</Text>
+      <View style={[styles.dividerLine, { width: w }]} />
     </View>
   );
 }
 
-function Starburst({ size = 30 }: { size?: number }) {
-  const c = size / 2;
-  const d = size * 0.28; // diagonal ray half-length
+/* ::after equivalent — soft blush hugging the two bottom corners plus a faint
+   vertical wash, drawn with SVG radial + linear gradients. */
+function BlushCorners() {
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <Line x1={c} y1={0} x2={c} y2={size} stroke={GOLD} strokeWidth={1} strokeLinecap="round" />
-      <Line x1={0} y1={c} x2={size} y2={c} stroke={GOLD} strokeWidth={1} strokeLinecap="round" />
-      <Line x1={c - d} y1={c - d} x2={c + d} y2={c + d} stroke={GOLD} strokeWidth={0.9} strokeLinecap="round" />
-      <Line x1={c + d} y1={c - d} x2={c - d} y2={c + d} stroke={GOLD} strokeWidth={0.9} strokeLinecap="round" />
-    </Svg>
+    <View style={styles.blush} pointerEvents="none">
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="blushLin" x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0%" stopColor="#f4cdc4" stopOpacity={0} />
+            <Stop offset="100%" stopColor="#f4cdc4" stopOpacity={0.55} />
+          </LinearGradient>
+          <RadialGradient id="blushL" cx="10%" cy="100%" r="45%">
+            <Stop offset="0%" stopColor="#e8a69e" stopOpacity={0.45} />
+            <Stop offset="100%" stopColor="#e8a69e" stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id="blushR" cx="90%" cy="100%" r="45%">
+            <Stop offset="0%" stopColor="#e8a69e" stopOpacity={0.45} />
+            <Stop offset="100%" stopColor="#e8a69e" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#blushLin)" />
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#blushL)" />
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#blushR)" />
+      </Svg>
+    </View>
   );
 }
 
@@ -59,148 +72,161 @@ export function ReclaimCard({
 
   return (
     <View style={[styles.card, compact ? styles.cardCompact : styles.cardFull, style]}>
-      <LinearGradient
-        colors={["#fdf8f4", "#faefe9", "#f6e6e0"]}
-        locations={[0, 0.6, 1]}
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-      />
+      {/* ::after — blush corners (z-index 1) */}
+      <BlushCorners />
 
-      <Image
-        source={require("@/assets/images/watercolor-bottom.png")}
-        style={styles.watercolor}
-        contentFit="cover"
-        contentPosition="bottom"
-      />
+      {/* ::before — inner gold frame (z-index 2) */}
+      <View style={styles.innerFrame} pointerEvents="none" />
 
-      {/* single thin gold border */}
-      <View style={styles.frame} pointerEvents="none" />
-
+      {/* .card-content (z-index 3) */}
       <View style={[styles.content, compact ? styles.contentCompact : styles.contentFull]}>
-        <View style={styles.group}>
-          <DiamondDivider width={compact ? 34 : 40} />
-          <Text style={[styles.number, compact && styles.numberCompact]}>
-            {String(index + 1).padStart(2, "0")} / {total}
-          </Text>
-          <Text style={[styles.title, compact && styles.titleCompact]}>{title}</Text>
-          <Starburst size={compact ? 24 : 30} />
-        </View>
+        <GoldDivider compact={compact} />
+
+        <Text style={[styles.number, compact && styles.numberCompact]}>
+          {String(index + 1).padStart(2, "0")} / {total}
+        </Text>
+
+        <Text style={[styles.title, compact && styles.titleCompact]}>{title}</Text>
+
+        <Text style={[styles.star, compact && styles.starCompact]}>✶</Text>
 
         <Text
           style={[styles.message, compact && styles.messageCompact]}
-          numberOfLines={compact ? 10 : undefined}
+          numberOfLines={compact ? 8 : undefined}
           adjustsFontSizeToFit={compact}
           minimumFontScale={0.85}
         >
           {message}
         </Text>
 
-        <View style={styles.group}>
-          <DiamondDivider width={compact ? 34 : 40} />
-          <Text
-            style={[styles.question, compact && styles.questionCompact]}
-            numberOfLines={compact ? 5 : undefined}
-          >
-            {question}
-          </Text>
-          <DiamondDivider width={compact ? 34 : 40} />
-        </View>
+        <GoldDivider compact={compact} />
+
+        <Text
+          style={[styles.question, compact && styles.questionCompact]}
+          numberOfLines={compact ? 5 : undefined}
+        >
+          {question}
+        </Text>
+
+        <GoldDivider compact={compact} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  /* .card-display */
   card: {
     position: "relative",
-    borderRadius: 20,
+    backgroundColor: "#fffaf4",
+    borderRadius: 34,
+    borderWidth: 1.5,
+    borderColor: "rgba(190,150,75,0.7)",
     overflow: "hidden",
-    backgroundColor: "#fdf8f4",
-    shadowColor: "#5a2d3c",
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.15,
-    shadowRadius: 28,
-    elevation: 7,
+    shadowColor: "#362730",
+    shadowOffset: { width: 0, height: 18 },
+    shadowOpacity: 0.18,
+    shadowRadius: 35,
+    elevation: 8,
   },
-  cardFull: { width: "100%", aspectRatio: 0.64, alignSelf: "center" },
+  cardFull: { width: "100%", maxWidth: 360, minHeight: 560, alignSelf: "center" },
   cardCompact: { flex: 1 },
-  watercolor: {
+
+  /* ::after */
+  blush: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    height: "15%",
-    opacity: 0.8,
+    height: "30%",
+    zIndex: 1,
   },
 
-  frame: {
+  /* ::before */
+  innerFrame: {
     position: "absolute",
     top: 14,
     left: 14,
     right: 14,
     bottom: 14,
-    borderWidth: 1,
-    borderColor: "rgba(176,137,74,0.7)",
-    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: "rgba(190,150,75,0.85)",
+    borderRadius: 26,
+    zIndex: 2,
   },
 
+  /* .card-content */
   content: {
-    flex: 1,
+    zIndex: 3,
     alignItems: "center",
-    justifyContent: "space-between",
   },
-  contentFull: { paddingTop: 44, paddingBottom: "24%", paddingHorizontal: 34 },
-  contentCompact: { paddingTop: 24, paddingBottom: "15%", paddingHorizontal: 24 },
+  contentFull: { paddingVertical: 34, paddingHorizontal: 24 },
+  contentCompact: { flex: 1, paddingVertical: 18, paddingHorizontal: 20 },
 
-  group: { alignItems: "center", width: "100%" },
-
-  divider: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginVertical: 14 },
-  dividerLine: { height: 1, backgroundColor: "rgba(176,137,74,0.75)" },
-  dividerDiamond: {
-    width: 5,
-    height: 5,
-    marginHorizontal: 8,
-    backgroundColor: GOLD,
-    transform: [{ rotate: "45deg" }],
+  /* .gold-divider */
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginVertical: 18,
   },
+  dividerCompact: { marginVertical: 10 },
+  dividerLine: { height: 1.5, backgroundColor: GOLD, marginHorizontal: 12 },
+  dividerGlyph: { color: GOLD, fontSize: 20, lineHeight: 22 },
+  dividerGlyphCompact: { fontSize: 15, lineHeight: 17 },
 
+  /* .card-number */
   number: {
-    fontSize: 14,
-    letterSpacing: 4,
     color: MAUVE,
-    marginBottom: 10,
+    letterSpacing: 8,
+    fontSize: 18,
+    marginBottom: 18,
+    textAlign: "center",
   },
-  numberCompact: { fontSize: 11, letterSpacing: 3, marginBottom: 6 },
+  numberCompact: { fontSize: 12, letterSpacing: 5, marginBottom: 10 },
 
+  /* .card-title */
   title: {
     fontFamily: "PlayfairDisplay_700Bold",
-    fontSize: 40,
-    lineHeight: 46,
     color: PLUM,
+    fontSize: 44,
+    lineHeight: 46,
+    marginBottom: 18,
     textAlign: "center",
-    marginBottom: 14,
   },
-  titleCompact: { fontSize: 26, lineHeight: 30, marginBottom: 8 },
+  titleCompact: { fontSize: 28, lineHeight: 30, marginBottom: 10 },
 
+  /* .card-star */
+  star: {
+    color: GOLD,
+    fontSize: 34,
+    marginTop: 12,
+    marginBottom: 34,
+    textAlign: "center",
+  },
+  starCompact: { fontSize: 22, marginTop: 8, marginBottom: 18 },
+
+  /* .card-message */
   message: {
-    fontSize: 17,
-    lineHeight: 28,
+    color: PLUM,
+    fontSize: 22,
+    lineHeight: 36,
     fontStyle: "italic",
-    color: INK,
+    marginBottom: 48,
+    maxWidth: 300,
     textAlign: "center",
-    marginBottom: 22,
   },
-  messageCompact: { fontSize: 13.5, lineHeight: 21, marginBottom: 10 },
+  messageCompact: { fontSize: 14, lineHeight: 22, marginBottom: 14, maxWidth: 260, flex: 1, textAlignVertical: "center" },
 
+  /* .card-question */
   question: {
-    fontSize: 15,
-    lineHeight: 23,
     color: MAUVE,
+    fontSize: 19,
+    lineHeight: 29,
+    maxWidth: 300,
     textAlign: "center",
-    marginVertical: 2,
   },
-  questionCompact: { fontSize: 12.5, lineHeight: 19 },
+  questionCompact: { fontSize: 13, lineHeight: 20, maxWidth: 260 },
 });
 
 export default ReclaimCard;
