@@ -23,7 +23,7 @@ import { ReclaimCard } from "@/components/ReclaimCard";
 const STRIPE_URL = "https://buy.stripe.com/7sYdR97dpeBl8Nh4QO7AI00";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const CARD_WIDTH = SCREEN_WIDTH * 0.84;
-const CARD_HEIGHT = CARD_WIDTH * (1492 / 1054);
+const CARD_HEIGHT = CARD_WIDTH * 1.4;
 
 const FREE_CARDS = CARDS.slice(0, 3);
 
