@@ -81,17 +81,22 @@ router.get("/admin/check", async (req: Request, res: Response) => {
   }
 
   const normalised = email.trim().toLowerCase();
-  const rows = await db
-    .select({
-      id: purchasesTable.id,
-      stripeSessionId: purchasesTable.stripeSessionId,
-      createdAt: purchasesTable.createdAt,
-    })
-    .from(purchasesTable)
-    .where(eq(purchasesTable.email, normalised))
-    .limit(1);
+  try {
+    const rows = await db
+      .select({
+        id: purchasesTable.id,
+        stripeSessionId: purchasesTable.stripeSessionId,
+        createdAt: purchasesTable.createdAt,
+      })
+      .from(purchasesTable)
+      .where(eq(purchasesTable.email, normalised))
+      .limit(1);
 
-  res.json({ email: normalised, hasAccess: rows.length > 0, record: rows[0] ?? null });
+    res.json({ email: normalised, hasAccess: rows.length > 0, record: rows[0] ?? null });
+  } catch (err) {
+    logger.error({ err }, "Admin check failed");
+    res.status(500).json({ error: "Database error" });
+  }
 });
 
 // GET /api/admin — a small owner-facing page to check and grant access.
