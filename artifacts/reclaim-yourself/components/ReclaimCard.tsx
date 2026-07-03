@@ -7,7 +7,6 @@ import Svg, { Line } from "react-native-svg";
 /* Fixed "physical card" palette — the card always reads as warm cream/blush,
    independent of app light/dark theme, to match the printed deck design. */
 const GOLD = "#b0894a";
-const GOLD_SOFT = "rgba(176,137,74,0.45)";
 const PLUM = "#2d1b2e";
 const MAUVE = "#a06c81";
 const INK = "#3a2233";
@@ -71,12 +70,12 @@ export function ReclaimCard({
       <Image
         source={require("@/assets/images/watercolor-bottom.png")}
         style={styles.watercolor}
-        contentFit="fill"
+        contentFit="cover"
+        contentPosition="bottom"
       />
 
-      {/* gold double frame */}
-      <View style={styles.frameOuter} pointerEvents="none" />
-      <View style={styles.frameInner} pointerEvents="none" />
+      {/* single thin gold border */}
+      <View style={styles.frame} pointerEvents="none" />
 
       <View style={[styles.content, compact ? styles.contentCompact : styles.contentFull]}>
         <View style={styles.group}>
@@ -115,45 +114,35 @@ export function ReclaimCard({
 const styles = StyleSheet.create({
   card: {
     position: "relative",
-    borderRadius: 18,
+    borderRadius: 20,
     overflow: "hidden",
     backgroundColor: "#fdf8f4",
     shadowColor: "#5a2d3c",
-    shadowOffset: { width: 0, height: 14 },
-    shadowOpacity: 0.22,
-    shadowRadius: 26,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.15,
+    shadowRadius: 28,
+    elevation: 7,
   },
-  cardFull: { width: "100%", aspectRatio: 3 / 4, alignSelf: "center" },
+  cardFull: { width: "100%", aspectRatio: 0.64, alignSelf: "center" },
   cardCompact: { flex: 1 },
   watercolor: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    height: "38%",
-    opacity: 0.82,
+    height: "22%",
+    opacity: 0.8,
   },
 
-  frameOuter: {
+  frame: {
     position: "absolute",
-    top: 12,
-    left: 12,
-    right: 12,
-    bottom: 12,
-    borderWidth: 1.4,
-    borderColor: "rgba(176,137,74,0.9)",
-    borderRadius: 12,
-  },
-  frameInner: {
-    position: "absolute",
-    top: 17,
-    left: 17,
-    right: 17,
-    bottom: 17,
+    top: 14,
+    left: 14,
+    right: 14,
+    bottom: 14,
     borderWidth: 1,
-    borderColor: GOLD_SOFT,
-    borderRadius: 8,
+    borderColor: "rgba(176,137,74,0.7)",
+    borderRadius: 12,
   },
 
   content: {
@@ -161,12 +150,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  contentFull: { paddingVertical: 40, paddingHorizontal: 34 },
-  contentCompact: { paddingVertical: 26, paddingHorizontal: 26 },
+  contentFull: { paddingTop: 44, paddingBottom: "24%", paddingHorizontal: 34 },
+  contentCompact: { paddingTop: 24, paddingBottom: "15%", paddingHorizontal: 24 },
 
   group: { alignItems: "center", width: "100%" },
 
-  divider: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginVertical: 12 },
+  divider: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginVertical: 14 },
   dividerLine: { height: 1, backgroundColor: "rgba(176,137,74,0.75)" },
   dividerDiamond: {
     width: 5,
