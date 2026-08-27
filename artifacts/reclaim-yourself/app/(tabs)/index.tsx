@@ -1,7 +1,8 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
@@ -26,25 +27,39 @@ const CARD_WIDTH = SCREEN_WIDTH * 0.84;
 const CARD_HEIGHT = CARD_WIDTH * (1492 / 1054);
 
 const FREE_CARDS = CARDS.slice(0, 3);
+const DRAW_QUEUE_KEY = "reclaimCardDrawQueue";
+
+function shuffleCardIds(cards: typeof CARDS): string[] {
+  const ids = cards.map((card) => card.id);
+
+  for (let index = ids.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [ids[index], ids[swapIndex]] = [ids[swapIndex], ids[index]];
+  }
+
+  return ids;
+}
 
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { hasPurchased } = usePurchase();
+  const { hasPurchased, isLoading, userEmail } = usePurchase();
 
   const pool = hasPurchased ? CARDS : FREE_CARDS;
 
   const [revealed, setRevealed] = useState(false);
   const [currentCard, setCurrentCard] = useState<(typeof CARDS)[0]>(pool[0]);
   const [cardIndex, setCardIndex] = useState(0);
+  const drawQueueRef = useRef<string[]>([]);
+  const drawStorageKeyRef = useRef("");
+  const currentCardIdRef = useRef<string | null>(null);
 
   const flipAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const glowAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    drawNewCard();
     Animated.loop(
       Animated.sequence([
         Animated.timing(glowAnim, { toValue: 1, duration: 2000, useNativeDriver: true }),
@@ -53,11 +68,62 @@ export default function HomeScreen() {
     ).start();
   }, []);
 
-  const drawNewCard = () => {
-    const randomIdx = Math.floor(Math.random() * pool.length);
-    setCardIndex(randomIdx);
-    setCurrentCard(pool[randomIdx]);
-  };
+  const drawNewCard = useCallback(async () => {
+    const storageKey = drawStorageKeyRef.current;
+    let queue = drawQueueRef.current;
+
+    if (queue.length === 0) {
+      queue = shuffleCardIds(pool);
+
+      if (queue.length > 1 && queue[0] === currentCardIdRef.current) {
+        [queue[0], queue[1]] = [queue[1], queue[0]];
+      }
+    }
+
+    const nextCardId = queue[0];
+    const remainingQueue = queue.slice(1);
+    const randomIdx = pool.findIndex((card) => card.id === nextCardId);
+    const nextIndex = randomIdx >= 0 ? randomIdx : 0;
+
+    drawQueueRef.current = remainingQueue;
+    currentCardIdRef.current = pool[nextIndex].id;
+    setCardIndex(nextIndex);
+    setCurrentCard(pool[nextIndex]);
+
+    try {
+      await AsyncStorage.setItem(storageKey, JSON.stringify(remainingQueue));
+    } catch {
+      // The in-memory non-repeating queue still works if storage is unavailable.
+    }
+  }, [pool]);
+
+  useEffect(() => {
+    if (isLoading) return;
+
+    const ownerKey = hasPurchased ? userEmail ?? "purchased" : "free";
+    const storageKey = `${DRAW_QUEUE_KEY}:${ownerKey}`;
+    drawStorageKeyRef.current = storageKey;
+
+    (async () => {
+      let storedQueue: string[] = [];
+
+      try {
+        const storedValue = await AsyncStorage.getItem(storageKey);
+        const parsedValue: unknown = storedValue ? JSON.parse(storedValue) : [];
+        if (Array.isArray(parsedValue)) {
+          const validIds = new Set(pool.map((card) => card.id));
+          storedQueue = parsedValue.filter(
+            (cardId): cardId is string => typeof cardId === "string" && validIds.has(cardId)
+          );
+        }
+      } catch {
+        storedQueue = [];
+      }
+
+      drawQueueRef.current = storedQueue;
+      await drawNewCard();
+    })();
+  }, [drawNewCard, hasPurchased, isLoading, pool, userEmail]);
 
   const resetCard = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -67,7 +133,7 @@ export default function HomeScreen() {
       useNativeDriver: true,
     }).start(() => {
       setRevealed(false);
-      drawNewCard();
+      void drawNewCard();
     });
   };
 
