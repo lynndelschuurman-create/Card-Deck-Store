@@ -27,18 +27,8 @@ const CARD_WIDTH = SCREEN_WIDTH * 0.84;
 const CARD_HEIGHT = CARD_WIDTH * (1492 / 1054);
 
 const FREE_CARDS = CARDS.slice(0, 3);
-const DRAW_QUEUE_KEY = "reclaimCardDrawQueue";
-
-function shuffleCardIds(cards: typeof CARDS): string[] {
-  const ids = cards.map((card) => card.id);
-
-  for (let index = ids.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [ids[index], ids[swapIndex]] = [ids[swapIndex], ids[index]];
-  }
-
-  return ids;
-}
+const DRAW_HISTORY_KEY = "reclaimCardDrawHistory";
+const RECENT_CARD_LIMIT = 6;
 
 export default function HomeScreen() {
   const colors = useColors();
@@ -51,9 +41,8 @@ export default function HomeScreen() {
   const [revealed, setRevealed] = useState(false);
   const [currentCard, setCurrentCard] = useState<(typeof CARDS)[0]>(pool[0]);
   const [cardIndex, setCardIndex] = useState(0);
-  const drawQueueRef = useRef<string[]>([]);
+  const drawHistoryRef = useRef<string[]>([]);
   const drawStorageKeyRef = useRef("");
-  const currentCardIdRef = useRef<string | null>(null);
 
   const flipAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -70,30 +59,25 @@ export default function HomeScreen() {
 
   const drawNewCard = useCallback(async () => {
     const storageKey = drawStorageKeyRef.current;
-    let queue = drawQueueRef.current;
+    const recentLimit = Math.min(RECENT_CARD_LIMIT, pool.length - 1);
+    const recentIds = new Set(drawHistoryRef.current.slice(0, recentLimit));
+    const eligibleCards = pool.filter((card) => !recentIds.has(card.id));
+    const candidatePool = eligibleCards.length > 0 ? eligibleCards : pool;
+    const nextCard = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+    const nextIndex = pool.findIndex((card) => card.id === nextCard.id);
+    const updatedHistory = [
+      nextCard.id,
+      ...drawHistoryRef.current.filter((cardId) => cardId !== nextCard.id),
+    ].slice(0, RECENT_CARD_LIMIT);
 
-    if (queue.length === 0) {
-      queue = shuffleCardIds(pool);
-
-      if (queue.length > 1 && queue[0] === currentCardIdRef.current) {
-        [queue[0], queue[1]] = [queue[1], queue[0]];
-      }
-    }
-
-    const nextCardId = queue[0];
-    const remainingQueue = queue.slice(1);
-    const randomIdx = pool.findIndex((card) => card.id === nextCardId);
-    const nextIndex = randomIdx >= 0 ? randomIdx : 0;
-
-    drawQueueRef.current = remainingQueue;
-    currentCardIdRef.current = pool[nextIndex].id;
+    drawHistoryRef.current = updatedHistory;
     setCardIndex(nextIndex);
-    setCurrentCard(pool[nextIndex]);
+    setCurrentCard(nextCard);
 
     try {
-      await AsyncStorage.setItem(storageKey, JSON.stringify(remainingQueue));
+      await AsyncStorage.setItem(storageKey, JSON.stringify(updatedHistory));
     } catch {
-      // The in-memory non-repeating queue still works if storage is unavailable.
+      // The in-memory recent-card history still works if storage is unavailable.
     }
   }, [pool]);
 
@@ -101,26 +85,26 @@ export default function HomeScreen() {
     if (isLoading) return;
 
     const ownerKey = hasPurchased ? userEmail ?? "purchased" : "free";
-    const storageKey = `${DRAW_QUEUE_KEY}:${ownerKey}`;
+    const storageKey = `${DRAW_HISTORY_KEY}:${ownerKey}`;
     drawStorageKeyRef.current = storageKey;
 
     (async () => {
-      let storedQueue: string[] = [];
+      let storedHistory: string[] = [];
 
       try {
         const storedValue = await AsyncStorage.getItem(storageKey);
         const parsedValue: unknown = storedValue ? JSON.parse(storedValue) : [];
         if (Array.isArray(parsedValue)) {
           const validIds = new Set(pool.map((card) => card.id));
-          storedQueue = parsedValue.filter(
+          storedHistory = parsedValue.filter(
             (cardId): cardId is string => typeof cardId === "string" && validIds.has(cardId)
-          );
+          ).slice(0, RECENT_CARD_LIMIT);
         }
       } catch {
-        storedQueue = [];
+        storedHistory = [];
       }
 
-      drawQueueRef.current = storedQueue;
+      drawHistoryRef.current = storedHistory;
       await drawNewCard();
     })();
   }, [drawNewCard, hasPurchased, isLoading, pool, userEmail]);
