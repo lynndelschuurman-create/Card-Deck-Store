@@ -1,6 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import { Head } from "expo-router/head";
 import { useRouter } from "expo-router";
 import React from "react";
 import {
@@ -35,6 +36,22 @@ export default function PurchaseScreen() {
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
+  const productJsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: "Reclaim & Return",
+    description:
+      "A beautifully illustrated 44-card deck for the woman coming home to herself. Includes daily card draw, personal reflection, journaling, full deck browsing, and daily affirmations. One-time purchase with lifetime access.",
+    offers: {
+      "@type": "Offer",
+      price: "22",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: "https://reclaimyourself.app/purchase",
+      priceValidUntil: "2027-12-31",
+    },
+  });
+
   return (
     <LinearGradient
       colors={[colors.background, colors.secondary]}
@@ -42,6 +59,11 @@ export default function PurchaseScreen() {
       start={{ x: 0, y: 0 }}
       end={{ x: 0, y: 1 }}
     >
+      {Platform.OS === "web" && (
+        <Head>
+          <script type="application/ld+json">{productJsonLd}</script>
+        </Head>
+      )}
         <ScrollView
           contentContainerStyle={[styles.container, { paddingTop: topPad + 16, paddingBottom: bottomPad + 24 }]}
           showsVerticalScrollIndicator={false}
