@@ -6,12 +6,6 @@ import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
 
-function getStripe() {
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
-  return new Stripe(key);
-}
-
 // POST /api/stripe/webhook
 // Body arrives as raw Buffer (see app.ts — express.raw applied before express.json for this path)
 router.post("/stripe/webhook", async (req: Request, res: Response) => {
@@ -30,8 +24,8 @@ router.post("/stripe/webhook", async (req: Request, res: Response) => {
 
   let event: Stripe.Event;
   try {
-    const stripe = getStripe();
-    event = stripe.webhooks.constructEvent(req.body as Buffer, sig, webhookSecret);
+    // Verification is local and needs only this endpoint’s signing secret.
+    event = Stripe.webhooks.constructEvent(req.body as Buffer, sig, webhookSecret);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Unknown error";
     logger.error({ err }, `Webhook signature verification failed: ${msg}`);
