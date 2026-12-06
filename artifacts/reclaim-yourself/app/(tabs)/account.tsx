@@ -1,12 +1,12 @@
+import { openDeckCheckout } from "@/constants/checkout";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { usePurchase } from "@/context/PurchaseContext";
 
-const STRIPE_URL = "https://buy.stripe.com/7sYdR97dpeBl8Nh4QO7AI00";
 
 export default function AccountScreen() {
   const colors = useColors();
@@ -97,7 +97,7 @@ export default function AccountScreen() {
               ]}
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                Linking.openURL(STRIPE_URL);
+                openDeckCheckout();
               }}
             >
               <Text style={styles.upgradeBtnText}>Unlock Premium Access — $22</Text>

@@ -1,10 +1,10 @@
+import { openDeckCheckout } from "@/constants/checkout";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React from "react";
 import {
   FlatList,
-  Linking,
   Platform,
   Pressable,
   StyleSheet,
@@ -17,7 +17,6 @@ import { useColors } from "@/hooks/useColors";
 import { usePurchase } from "@/context/PurchaseContext";
 import { CARDS } from "@/constants/cards";
 
-const STRIPE_URL = "https://buy.stripe.com/7sYdR97dpeBl8Nh4QO7AI00";
 const FREE_COUNT = 3;
 
 export default function DeckScreen() {
@@ -39,7 +38,7 @@ export default function DeckScreen() {
         onPress={() => {
           if (locked) {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            Linking.openURL(STRIPE_URL);
+            openDeckCheckout();
           } else {
             Haptics.selectionAsync();
             router.push({ pathname: "/card/[id]", params: { id: item.id } });
@@ -94,7 +93,7 @@ export default function DeckScreen() {
             {!hasPurchased && (
               <Pressable
                 style={({ pressed }) => [styles.unlockBanner, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
-                onPress={() => { Haptics.selectionAsync(); Linking.openURL(STRIPE_URL); }}
+                onPress={() => { Haptics.selectionAsync(); openDeckCheckout(); }}
               >
                 <Text style={styles.unlockBannerText}>
                   ✨ Unlock Premium Access — $22
