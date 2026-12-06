@@ -15,6 +15,8 @@ type LambdaResponse = {
 let expressHandler: Promise<ReturnType<typeof serverless>> | undefined;
 
 function getHandler() {
+  // The hosted bundle does not include the local development log formatter.
+  process.env.NODE_ENV = "production";
   // The native Functions runtime can expose the branch connection on Netlify.env.
   // Load Express after the runtime is ready because its database pool is created on import.
   const databaseUrl = (globalThis as NetlifyRuntime).Netlify?.env?.get("NETLIFY_DB_URL");
@@ -70,7 +72,11 @@ export default async function deckApi(request: Request, context: { ip?: string }
       : result.isBase64Encoded ? Uint8Array.from(Buffer.from(result.body ?? "", "base64"))
       : result.body ?? "";
     return new Response(responseBody, { status: result.statusCode, headers });
-  } catch {
+  } catch (error) {
+    const category = error instanceof Error && error.message.startsWith("No database is configured")
+      ? "database-not-configured"
+      : "runtime-error";
+    console.error("Deck service unavailable:", category);
     return Response.json({ error: "Deck service unavailable" }, { status: 503 });
   }
 }
