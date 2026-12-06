@@ -1,5 +1,5 @@
 [build]
-  command = "pnpm --filter @workspace/reclaim-yourself run build"
+  command = """pnpm --filter @workspace/api-server exec esbuild src/app.ts --bundle --platform=node --format=cjs --outfile=dist/netlify-app.cjs && pnpm --filter @workspace/reclaim-yourself run build"""
   publish = "artifacts/reclaim-yourself/dist"
 
 [build.environment]

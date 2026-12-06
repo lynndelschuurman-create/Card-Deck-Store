@@ -20,7 +20,10 @@ function getHandler() {
   const databaseUrl = (globalThis as NetlifyRuntime).Netlify?.env?.get("NETLIFY_DB_URL");
   if (databaseUrl) process.env.NETLIFY_DB_URL = databaseUrl;
 
-  expressHandler ??= import("../src/app").then(({ default: app }) => serverless(app));
+  // Bundle the workspace's TypeScript dependencies into a portable CommonJS app at build time.
+  expressHandler ??= import("../dist/netlify-app.cjs").then(({ default: bundle }) =>
+    serverless(bundle.default),
+  );
   return expressHandler;
 }
 
