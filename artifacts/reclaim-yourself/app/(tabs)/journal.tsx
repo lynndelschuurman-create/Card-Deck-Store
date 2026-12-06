@@ -1,3 +1,4 @@
+import { openDeckCheckout } from "@/constants/checkout";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
@@ -6,7 +7,6 @@ import {
   Alert,
   FlatList,
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   StyleSheet,
@@ -20,7 +20,6 @@ import { useColors } from "@/hooks/useColors";
 import { usePurchase } from "@/context/PurchaseContext";
 import { CARDS } from "@/constants/cards";
 
-const STRIPE_URL = "https://buy.stripe.com/7sYdR97dpeBl8Nh4QO7AI00";
 const STORAGE_KEY = "journal_entries";
 
 export interface JournalEntry {
@@ -54,7 +53,7 @@ function JournalLocked() {
             styles.lockedBtn,
             { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 },
           ]}
-          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); Linking.openURL(STRIPE_URL); }}
+          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); openDeckCheckout(); }}
         >
           <Text style={styles.lockedBtnText}>Unlock Premium Access — $22</Text>
           <Text style={styles.lockedBtnSub}>One-time · lifetime access</Text>

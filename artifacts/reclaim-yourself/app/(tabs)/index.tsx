@@ -1,3 +1,4 @@
+import { openDeckCheckout } from "@/constants/checkout";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
@@ -6,7 +7,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -21,7 +21,6 @@ import { usePurchase } from "@/context/PurchaseContext";
 import { CARDS } from "@/constants/cards";
 import { ReclaimCard } from "@/components/ReclaimCard";
 
-const STRIPE_URL = "https://buy.stripe.com/7sYdR97dpeBl8Nh4QO7AI00";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const CARD_WIDTH = SCREEN_WIDTH * 0.84;
 const CARD_HEIGHT = CARD_WIDTH * (1492 / 1054);
@@ -237,7 +236,7 @@ export default function HomeScreen() {
               </Text>
               <Pressable
                 style={({ pressed }) => [styles.upgradeBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
-                onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); Linking.openURL(STRIPE_URL); }}
+                onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); openDeckCheckout(); }}
               >
                 <Text style={styles.upgradeBtnText}>Unlock Premium Access — $22</Text>
               </Pressable>

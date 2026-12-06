@@ -1,10 +1,30 @@
 [build]
-  base    = "artifacts/reclaim-yourself"
-  command = "pnpm exec expo export --platform web"
-  publish = "dist"
+  command = """pnpm --filter @workspace/api-server exec esbuild src/app.ts --bundle --platform=node --format=cjs --outfile=dist/netlify-app.cjs && pnpm --filter @workspace/reclaim-yourself run build"""
+  publish = "artifacts/reclaim-yourself/dist"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
+  PNPM_VERSION = "10.34.9"
+
+[context.deploy-preview.environment]
+  EXPO_PUBLIC_DECK_PREVIEW = "true"
+
+[context.branch-deploy.environment]
+  EXPO_PUBLIC_DECK_PREVIEW = "true"
+
+[context.netlify-migration-test.environment]
+  EXPO_PUBLIC_DECK_PREVIEW = "true"
+
+[functions]
+  directory = "artifacts/api-server/netlify-functions"
+  node_bundler = "esbuild"
+
+# Keep payment, access restore and owner tools on the deck’s current origin.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/deck-api/:splat"
+  status = 200
+  force = true
 
 # SPA rewrites for known public routes — serve the app shell with HTTP 200.
 # Netlify evaluates rules in order; first match wins.
